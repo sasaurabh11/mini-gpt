@@ -1,0 +1,32 @@
+# Virtual environments
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Model checkpoints and weights (large, can be recreated by training)
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Training logs
+logs/
+runs/
+wandb/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
