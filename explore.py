@@ -53,8 +53,8 @@ data = torch.tensor(
     dtype=torch.long
 )
 
-print(data.shape)
-print(data[:20])
+# print(data.shape)
+# print(data[:20])
 
 n = int(0.9 * len(data))
 
@@ -90,13 +90,13 @@ model = BigramLanguageModel(
 
 logits, loss = model(x, y)
 
-print("Logits shape:", logits.shape)
-print("Loss:", loss.item())
+# print("Logits shape:", logits.shape)
+# print("Loss:", loss.item())
 
-print(
-    "Total parameters:",
-    sum(p.numel() for p in model.parameters())
-)
+# print(
+#     "Total parameters:",
+#     sum(p.numel() for p in model.parameters())
+# )
 
 # testing the generate function --------------
 
@@ -110,6 +110,102 @@ generated = model.generate(
     max_new_tokens=200
 )
 
-print(tokenizer.decode(
-    generated[0].tolist()
-))
+# print(tokenizer.decode(
+#     generated[0].tolist()
+# ))
+
+# testing the GPTEmbeddings module --------------
+
+from src.embeddings import GPTEmbeddings
+
+embedding_model = GPTEmbeddings(
+    vocab_size=tokenizer.vocab_size,
+    block_size=128,
+    n_embd=128
+)
+
+output = embedding_model(x)
+
+# print("Input shape:", x.shape)
+# print("Embedding shape:", output.shape)
+
+# print("First token embedding:")
+# print(output[0, 0])
+
+# print(
+#     "Embedding parameters:",
+#     sum(
+#         p.numel()
+#         for p in embedding_model.parameters()
+#     )
+# )
+
+# testing the GPTLanguageModel --------------
+from src.model import GPTLanguageModel
+
+gpt = GPTLanguageModel(
+    vocab_size=tokenizer.vocab_size,
+    block_size=128,
+    n_embd=128
+)
+
+logits, loss = gpt(x, y)
+
+# print("GPT logits shape:", logits.shape)
+# print("GPT loss:", loss.item())
+
+# print(
+#     "GPT parameters:",
+#     sum(p.numel() for p in gpt.parameters())
+# )
+
+# testing the AttentionHead module --------------
+
+from src.attention import AttentionHead
+
+attention_head = AttentionHead(
+    n_embd=128,
+    head_size=32,
+    block_size=128
+)
+
+# Generate token + positional embeddings
+emb = embedding_model(x)
+
+# Apply self-attention
+attention_output = attention_head(emb)
+
+# print("Embedding shape:", emb.shape)
+
+# print(
+#     "Attention output shape:",
+#     attention_output.shape
+# )
+
+# print(
+#     "Attention parameters:",
+#     sum(
+#         p.numel()
+#         for p in attention_head.parameters()
+#     )
+# )
+
+with torch.no_grad():
+
+    original = emb.clone()
+    modified = emb.clone()
+
+    # Change the final token's embedding
+    modified[:, -1, :] += 100
+
+    out1 = attention_head(original)
+    out2 = attention_head(modified)
+
+    # Earlier tokens should remain unaffected
+    assert torch.allclose(
+        out1[:, :-1, :],
+        out2[:, :-1, :],
+        atol=1e-5
+    )
+
+    # print("Causal masking test passed!")
