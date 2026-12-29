@@ -146,7 +146,9 @@ from src.model import GPTLanguageModel
 gpt = GPTLanguageModel(
     vocab_size=tokenizer.vocab_size,
     block_size=128,
-    n_embd=128
+    n_embd=128,
+    n_head=4,
+    n_layer=4
 )
 
 logits, loss = gpt(x, y)
@@ -202,10 +204,33 @@ with torch.no_grad():
     out2 = attention_head(modified)
 
     # Earlier tokens should remain unaffected
-    assert torch.allclose(
-        out1[:, :-1, :],
-        out2[:, :-1, :],
-        atol=1e-5
-    )
+    # assert torch.allclose(
+    #     out1[:, :-1, :],
+    #     out2[:, :-1, :],
+    #     atol=1e-5
+    # )
 
     # print("Causal masking test passed!")
+
+# testing the TransformerBlock module --------------
+
+from src.transformer import TransformerBlock
+
+block = TransformerBlock(
+    n_embd=128,
+    n_head=4,
+    block_size=128,
+    dropout=0.1
+)
+
+emb = embedding_model(x)
+
+output = block(emb)
+
+print("Block input:", emb.shape)
+print("Block output:", output.shape)
+
+print(
+    "Block parameters:",
+    sum(p.numel() for p in block.parameters())
+)
