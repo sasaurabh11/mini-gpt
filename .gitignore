@@ -16,6 +16,9 @@ checkpoints/
 *.ckpt
 *.safetensors
 
+# Downloaded Hindi data (~60 MB, recreate with prepare_hindi_data.py)
+data/hindi/
+
 # Training logs
 logs/
 runs/
